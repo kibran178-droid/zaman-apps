@@ -109,12 +109,17 @@ class MasterSiteAdapter(
             tvSpecs.text = "End Site: $endSite  •  Power: $power"
 
             val lastUpdate = obj.optString("updated_at").ifEmpty { obj.optString("last_update", "-") }
-            tvLastUpdate.text = "Terakhir Di-update: ${formatReadableDate(lastUpdate)}"
+            val formattedDate = formatReadableDate(lastUpdate)
+            tvLastUpdate.text = "Terakhir Di-update: $formattedDate"
 
             if (isAdmin) {
                 val lastUser = obj.optString("last_user").ifEmpty { obj.optString("username", "-") }
                 tvLastUser.visibility = View.VISIBLE
-                tvLastUser.text = "Di-update Oleh: $lastUser"
+                if (formattedDate == "-" || formattedDate.isEmpty()) {
+                    tvLastUser.text = "Di-input Oleh: $lastUser"
+                } else {
+                    tvLastUser.text = "Di-update Oleh: $lastUser"
+                }
 
                 layoutAdminActions.visibility = View.VISIBLE
                 btnDelete.visibility = View.VISIBLE

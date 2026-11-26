@@ -31,6 +31,8 @@ import com.example.zaman_apps.databinding.ActivityMainBinding
 import com.example.zaman_apps.input_form.EditDataActivity
 import com.example.zaman_apps.input_form.InputanActivity
 import com.example.zaman_apps.input_form.MasterSiteActivity
+import com.example.zaman_apps.input_form.OutboxActivity
+import com.example.zaman_apps.utils.Outbox
 import com.example.zaman_apps.utils.GalleryAdapter
 import com.example.zaman_apps.utils.MyActivityAdapter
 import com.example.zaman_apps.utils.NotificationHelper
@@ -82,6 +84,23 @@ class MainActivity : AppCompatActivity() {
         setupAnimations(isAdmin)
         setupClicks()
         loadUserStats()
+        updateOutboxSubtitle()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateOutboxSubtitle()
+    }
+
+    private fun updateOutboxSubtitle() {
+        val pending = Outbox.jumlahMenunggu(this)
+        if (pending > 0) {
+            binding.tvOutboxMenuSubtitle.text = "$pending Laporan Menunggu Pengiriman"
+            binding.tvOutboxMenuSubtitle.setTextColor(ContextCompat.getColor(this, R.color.brand_primary))
+        } else {
+            binding.tvOutboxMenuSubtitle.text = "Data tersimpan aman di HP"
+            binding.tvOutboxMenuSubtitle.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+        }
     }
 
     private fun getGreetingByTime(name: String): String {
@@ -268,6 +287,12 @@ class MainActivity : AppCompatActivity() {
         } }
         binding.cardMasterSite.setOnClickListener { animateClick(it) {
             startActivity(Intent(this, MasterSiteActivity::class.java))
+        } }
+        binding.cardOutbox.setOnClickListener { animateClick(it) {
+            startActivity(Intent(this, OutboxActivity::class.java))
+        } }
+        binding.btnOutboxMenu.setOnClickListener { animateClick(it) {
+            startActivity(Intent(this, OutboxActivity::class.java))
         } }
         binding.cardDashboardAdmin.setOnClickListener { animateClick(it) {
             startActivity(Intent(this, AdminDashboardActivity::class.java))

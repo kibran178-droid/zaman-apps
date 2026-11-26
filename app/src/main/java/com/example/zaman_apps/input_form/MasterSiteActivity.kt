@@ -286,8 +286,8 @@ class MasterSiteActivity : AppCompatActivity() {
                                     siteObj.put("end_site", item.optString("end_site").ifEmpty { item.optString("endSite", "-") })
                                     siteObj.put("class_sem2_2025", item.optString("class_sem2_2025").ifEmpty { item.optString("class_site", item.optString("site_class", item.optString("class", "-"))) })
                                     siteObj.put("power", item.optString("power").ifEmpty { item.optString("sumber_power", "-") })
-                                    val rawUpd = optVal(item, "last_update", "updated_at", "timestamp", "tanggal", "tgl_update")
-                                    siteObj.put("last_update", if (rawUpd != "-") rawUpd else item.optString("last_update", "-"))
+                                    val rawUpd = optVal(item, "updated_at", "last_update")
+                                    siteObj.put("last_update", if (rawUpd != "-") rawUpd else "-")
                                     siteObj.put("last_user", item.optString("last_user").ifEmpty { item.optString("username", "Teknisi") })
                                     if (siteObj.optString("end_site") != "-" || siteObj.optString("class_sem2_2025") != "-") {
                                         hasRichData = true
@@ -351,6 +351,9 @@ class MasterSiteActivity : AppCompatActivity() {
                             for (i in 0 until detailArray.length()) {
                                 val item = detailArray.getJSONObject(i)
                                 val siteId = item.optString("site_id").ifEmpty { item.optString("id_site") }
+                                val actionType = item.optString("action_type").uppercase()
+                                val isUpdateAction = (actionType == "UPDATE" || actionType == "EDIT")
+
                                 if (siteId.isNotEmpty() && !siteMap.containsKey(siteId)) {
                                     val siteObj = JSONObject().apply {
                                         put("site_id", siteId)
@@ -358,7 +361,7 @@ class MasterSiteActivity : AppCompatActivity() {
                                         put("end_site", item.optString("end_site").ifEmpty { item.optString("endSite", "-") })
                                         put("class_sem2_2025", item.optString("class_sem2_2025").ifEmpty { item.optString("class_site", item.optString("site_class", item.optString("class", "-"))) })
                                         put("power", item.optString("power").ifEmpty { item.optString("sumber_power", "-") })
-                                        put("last_update", item.optString("timestamp").ifEmpty { item.optString("tanggal", "-") })
+                                        put("last_update", if (isUpdateAction) item.optString("timestamp").ifEmpty { item.optString("tanggal", "-") } else "-")
                                         put("last_user", item.optString("username").ifEmpty { item.optString("name", "Teknisi") })
                                     }
                                     siteMap[siteId] = siteObj
