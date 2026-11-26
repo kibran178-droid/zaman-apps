@@ -1878,7 +1878,6 @@ class RingkasanActivity : AppCompatActivity() {
         params["jumlah_battery_p"] = data.jumlahBatteryP1
         params["battery_recti_1"] = data.batteryRecti1
         val valNotAktif1 = if (data.statusBatteryNotAktif1) data.jumlahBankNotAktif1 else ""
-        params["jumlah_bank_not_aktif_1"] = valNotAktif1
         params["jumlah_battery_not_aktif_1"] = valNotAktif1
         params["mcb_battery_recti_1"] = data.mcbBatteryRecti1
         params["kondisi_arester_1"] = data.kondisiArester1
@@ -1899,7 +1898,6 @@ class RingkasanActivity : AppCompatActivity() {
             params["jumlah_battery_p_2"] = data.jumlahBatteryP2
             params["battery_recti_2"] = data.batteryRecti2
             val valNotAktif2 = if (data.statusBatteryNotAktif2) data.jumlahBankNotAktif2 else ""
-            params["jumlah_bank_not_aktif_2"] = valNotAktif2
             params["jumlah_battery_not_aktif_2"] = valNotAktif2
             params["mcb_battery_recti_2"] = data.mcbBatteryRecti2
             params["kondisi_arester_2"] = data.kondisiArester2
@@ -1922,7 +1920,6 @@ class RingkasanActivity : AppCompatActivity() {
                 params["jumlah_battery_p_$idx"] = jmlBat
                 params["battery_recti_$idx"] = statusBat
                 val valNotAktif = if (notAktif) jmlNotAktif else ""
-                params["jumlah_bank_not_aktif_$idx"] = valNotAktif
                 params["jumlah_battery_not_aktif_$idx"] = valNotAktif
                 params["mcb_battery_recti_$idx"] = mcbBat
                 params["kondisi_arester_$idx"] = arester

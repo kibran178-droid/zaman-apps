@@ -236,6 +236,20 @@ class EditDataActivity : AppCompatActivity() {
         loadSiteIdList()
         setupListeners()
         setupCollapsibleSections()
+
+        val incomingSiteId = intent.getStringExtra("site_id") ?: intent.getStringExtra("id_site")
+        if (!incomingSiteId.isNullOrEmpty()) {
+            binding.actvSiteIdList.setText(incomingSiteId, false)
+            Handler(Looper.getMainLooper()).postDelayed({
+                try {
+                    binding.actvSiteIdList.setText(incomingSiteId, false)
+                    isLoading = false
+                    loadDetailSite(incomingSiteId)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error auto loading detail for $incomingSiteId: ${e.message}", e)
+                }
+            }, 300)
+        }
     }
     fun applyNoRetry60s(request: Request<*>) {
         request.retryPolicy = DefaultRetryPolicy(60_000, 0, DefaultRetryPolicy.DEFAULT_BACKOFF_MULT)
@@ -1960,7 +1974,16 @@ class EditDataActivity : AppCompatActivity() {
                         siteIdsList.clear()
                         if (idsArray != null) {
                             for (i in 0 until idsArray.length()) {
-                                siteIdsList.add(idsArray.getString(i))
+                                val item = idsArray.get(i)
+                                if (item is JSONObject) {
+                                    val id = item.optString("site_id").ifEmpty { item.optString("id_site") }
+                                    if (id.isNotEmpty()) siteIdsList.add(id)
+                                } else if (item is String) {
+                                    if (item.isNotEmpty()) siteIdsList.add(item)
+                                } else {
+                                    val str = item.toString()
+                                    if (str.isNotEmpty()) siteIdsList.add(str)
+                                }
                             }
                         }
                         val adapter = ArrayAdapter(
@@ -2757,7 +2780,6 @@ class EditDataActivity : AppCompatActivity() {
                         params["merk_baterai_$idx"] = ""
                         params[if (idx == 1) "jumlah_battery_p" else "jumlah_battery_p_$idx"] = ""
                         params["battery_recti_$idx"] = ""
-                        params["jumlah_bank_not_aktif_$idx"] = ""
                         params["jumlah_battery_not_aktif_$idx"] = ""
                         params["mcb_battery_recti_$idx"] = ""
                         params["kondisi_arester_$idx"] = ""
@@ -2778,7 +2800,6 @@ class EditDataActivity : AppCompatActivity() {
                     params[if (idx == 1) "jumlah_battery_p" else "jumlah_battery_p_$idx"] = spJmlBat.selectedItem?.toString() ?: ""
                     params["battery_recti_$idx"] = spBalting.selectedItem?.toString() ?: ""
                     val valNotAktif = if (swNotAktif.isChecked) spNotAktif.selectedItem?.toString() ?: "" else ""
-                    params["jumlah_bank_not_aktif_$idx"] = valNotAktif
                     params["jumlah_battery_not_aktif_$idx"] = valNotAktif
                     params["mcb_battery_recti_$idx"] = etMcb.text.toString().trim()
                     params["kondisi_arester_$idx"] = spArester.selectedItem?.toString() ?: ""

@@ -30,6 +30,7 @@ import com.android.volley.toolbox.Volley
 import com.example.zaman_apps.databinding.ActivityMainBinding
 import com.example.zaman_apps.input_form.EditDataActivity
 import com.example.zaman_apps.input_form.InputanActivity
+import com.example.zaman_apps.input_form.MasterSiteActivity
 import com.example.zaman_apps.utils.GalleryAdapter
 import com.example.zaman_apps.utils.MyActivityAdapter
 import com.example.zaman_apps.utils.NotificationHelper
@@ -264,6 +265,9 @@ class MainActivity : AppCompatActivity() {
         } }
         binding.cardEditData.setOnClickListener { animateClick(it) {
             startActivity(Intent(this, EditDataActivity::class.java))
+        } }
+        binding.cardMasterSite.setOnClickListener { animateClick(it) {
+            startActivity(Intent(this, MasterSiteActivity::class.java))
         } }
         binding.cardDashboardAdmin.setOnClickListener { animateClick(it) {
             startActivity(Intent(this, AdminDashboardActivity::class.java))

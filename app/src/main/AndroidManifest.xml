@@ -66,6 +66,11 @@
             android:parentActivityName=".MainActivity"
             android:theme="@style/Theme.ZamanApps" /> <!-- Edit Data Activity -->
         <activity
+            android:name=".input_form.MasterSiteActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:theme="@style/Theme.ZamanApps" />
+        <activity
             android:name=".input_form.EditDataActivity"
             android:exported="false"
             android:launchMode="singleTop"
