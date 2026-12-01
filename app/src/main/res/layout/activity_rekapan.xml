@@ -82,7 +82,49 @@
                         android:orientation="vertical"
                         android:padding="16dp">
 
+                        <!-- Mode Selector Chips/Buttons -->
                         <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="12dp"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnFilterModeMonth"
+                                style="?attr/borderlessButtonStyle"
+                                android:layout_width="0dp"
+                                android:layout_height="36dp"
+                                android:layout_marginEnd="4dp"
+                                android:layout_weight="1"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:text="Filter Bulan"
+                                android:textColor="@color/white"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                app:backgroundTint="@color/brand_primary"
+                                app:cornerRadius="8dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnFilterModeDateRange"
+                                style="?attr/borderlessButtonStyle"
+                                android:layout_width="0dp"
+                                android:layout_height="36dp"
+                                android:layout_marginStart="4dp"
+                                android:layout_weight="1"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:text="Filter Tanggal"
+                                android:textColor="@color/text_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                app:backgroundTint="@color/input_border"
+                                app:cornerRadius="8dp" />
+                        </LinearLayout>
+
+                        <!-- Layout Filter Bulan & Tahun -->
+                        <LinearLayout
+                            android:id="@+id/layoutMonthFilter"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal">
@@ -91,24 +133,78 @@
                                 android:id="@+id/spinnerBulan"
                                 style="@style/SpinnerFieldModern"
                                 android:layout_width="0dp"
-                                android:layout_weight="1.2"
-                                android:layout_marginEnd="8dp" />
+                                android:layout_height="48dp"
+                                android:layout_marginEnd="8dp"
+                                android:layout_weight="1.2" />
 
                             <Spinner
                                 android:id="@+id/spinnerTahun"
                                 style="@style/SpinnerFieldModern"
                                 android:layout_width="0dp"
+                                android:layout_height="48dp"
                                 android:layout_weight="0.8" />
+                        </LinearLayout>
+
+                        <!-- Layout Filter Rentang Tanggal -->
+                        <LinearLayout
+                            android:id="@+id/layoutDateRangeFilter"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:visibility="gone">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnStartDate"
+                                style="@style/ZamanButtonOutlined"
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_marginEnd="4dp"
+                                android:layout_weight="1"
+                                android:text="Tgl Mulai"
+                                android:textColor="@color/text_primary"
+                                android:textSize="12sp"
+                                app:cornerRadius="10dp"
+                                app:strokeColor="@color/input_border" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnEndDate"
+                                style="@style/ZamanButtonOutlined"
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_marginHorizontal="4dp"
+                                android:layout_weight="1"
+                                android:text="Tgl Selesai"
+                                android:textColor="@color/text_primary"
+                                android:textSize="12sp"
+                                app:cornerRadius="10dp"
+                                app:strokeColor="@color/input_border" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnResetDateRange"
+                                style="?attr/borderlessButtonStyle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="48dp"
+                                android:layout_marginStart="4dp"
+                                android:paddingHorizontal="10dp"
+                                android:text="Reset"
+                                android:textColor="@color/error"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:visibility="gone"
+                                app:backgroundTint="@color/error_soft"
+                                app:cornerRadius="10dp" />
                         </LinearLayout>
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnTerapkanFilter"
                             style="@style/ZamanButton"
                             android:layout_width="match_parent"
-                            android:layout_height="52dp"
+                            android:layout_height="48dp"
                             android:layout_marginTop="12dp"
                             android:text="Terapkan Filter"
-                            app:cornerRadius="12dp" />
+                            app:backgroundTint="@color/brand_primary"
+                            app:cornerRadius="10dp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -204,7 +300,7 @@
 
                 </LinearLayout>
 
-                <!-- CARI USER -->
+                <!-- CARI USER ATAU SITE ID -->
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
@@ -218,6 +314,8 @@
                     app:boxCornerRadiusBottomStart="12dp"
                     app:boxCornerRadiusTopEnd="12dp"
                     app:boxCornerRadiusTopStart="12dp"
+                    app:endIconMode="clear_text"
+                    app:endIconTint="@color/brand_primary"
                     app:startIconDrawable="@android:drawable/ic_menu_search"
                     app:startIconTint="@color/brand_primary">
 
@@ -225,7 +323,7 @@
                         android:id="@+id/etSearchUser"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Cari Username / Nama User..."
+                        android:hint="Cari berdasarkan Nama User atau ID Site..."
                         android:inputType="text"
                         android:padding="12dp"
                         android:textSize="14sp"

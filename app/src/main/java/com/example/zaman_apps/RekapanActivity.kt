@@ -1,6 +1,8 @@
 package com.example.zaman_apps
 
 import android.animation.ObjectAnimator
+import android.app.DatePickerDialog
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -50,6 +52,11 @@ class RekapanActivity : AppCompatActivity() {
     private var selectedBulan = 1  // 1-12
     private var selectedTahun = 2026
 
+    private var isDateRangeMode = false
+    private val startDateCal = Calendar.getInstance().apply { set(Calendar.DAY_OF_MONTH, 1) }
+    private val endDateCal = Calendar.getInstance()
+    private val dateFormatDisplay = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityRekapanBinding.inflate(layoutInflater)
@@ -64,6 +71,7 @@ class RekapanActivity : AppCompatActivity() {
         selectedTahun = now.get(Calendar.YEAR)
 
         setupFilterSpinner()
+        setupDateFilterUI()
         updateHeaderBulan()
         setupListeners()
 
@@ -86,6 +94,97 @@ class RekapanActivity : AppCompatActivity() {
         }
     }
 
+    private var isDateCustomized = false
+
+    private fun setupDateFilterUI() {
+        binding.btnStartDate.text = dateFormatDisplay.format(startDateCal.time)
+        binding.btnEndDate.text = dateFormatDisplay.format(endDateCal.time)
+        binding.btnResetDateRange.visibility = View.GONE
+
+        binding.btnFilterModeMonth.setOnClickListener {
+            isDateRangeMode = false
+            binding.btnFilterModeMonth.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.brand_primary))
+            binding.btnFilterModeMonth.setTextColor(Color.WHITE)
+            binding.btnFilterModeDateRange.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.input_border))
+            binding.btnFilterModeDateRange.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+            binding.layoutMonthFilter.visibility = View.VISIBLE
+            binding.layoutDateRangeFilter.visibility = View.GONE
+        }
+
+        binding.btnFilterModeDateRange.setOnClickListener {
+            isDateRangeMode = true
+            binding.btnFilterModeDateRange.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.brand_primary))
+            binding.btnFilterModeDateRange.setTextColor(Color.WHITE)
+            binding.btnFilterModeMonth.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.input_border))
+            binding.btnFilterModeMonth.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+            binding.layoutMonthFilter.visibility = View.GONE
+            binding.layoutDateRangeFilter.visibility = View.VISIBLE
+            binding.btnResetDateRange.visibility = if (isDateCustomized) View.VISIBLE else View.GONE
+        }
+
+        binding.btnStartDate.setOnClickListener {
+            val datePicker = DatePickerDialog(
+                this,
+                { _, year, month, dayOfMonth ->
+                    startDateCal.set(year, month, dayOfMonth, 0, 0, 0)
+                    selectedBulan = month + 1
+                    selectedTahun = year
+                    binding.btnStartDate.text = dateFormatDisplay.format(startDateCal.time)
+                    isDateCustomized = true
+                    binding.btnResetDateRange.visibility = View.VISIBLE
+                },
+                startDateCal.get(Calendar.YEAR),
+                startDateCal.get(Calendar.MONTH),
+                startDateCal.get(Calendar.DAY_OF_MONTH)
+            )
+            datePicker.show()
+        }
+
+        binding.btnEndDate.setOnClickListener {
+            val datePicker = DatePickerDialog(
+                this,
+                { _, year, month, dayOfMonth ->
+                    endDateCal.set(year, month, dayOfMonth, 23, 59, 59)
+                    binding.btnEndDate.text = dateFormatDisplay.format(endDateCal.time)
+                    isDateCustomized = true
+                    binding.btnResetDateRange.visibility = View.VISIBLE
+                },
+                endDateCal.get(Calendar.YEAR),
+                endDateCal.get(Calendar.MONTH),
+                endDateCal.get(Calendar.DAY_OF_MONTH)
+            )
+            datePicker.show()
+        }
+
+        binding.btnResetDateRange.setOnClickListener {
+            val now = Calendar.getInstance()
+            startDateCal.time = now.time
+            startDateCal.set(Calendar.DAY_OF_MONTH, 1)
+            startDateCal.set(Calendar.HOUR_OF_DAY, 0)
+            startDateCal.set(Calendar.MINUTE, 0)
+            startDateCal.set(Calendar.SECOND, 0)
+
+            endDateCal.time = now.time
+            endDateCal.set(Calendar.HOUR_OF_DAY, 23)
+            endDateCal.set(Calendar.MINUTE, 59)
+            endDateCal.set(Calendar.SECOND, 59)
+
+            selectedBulan = now.get(Calendar.MONTH) + 1
+            selectedTahun = now.get(Calendar.YEAR)
+
+            isDateCustomized = false
+            binding.btnResetDateRange.visibility = View.GONE
+
+            binding.btnStartDate.text = dateFormatDisplay.format(startDateCal.time)
+            binding.btnEndDate.text = dateFormatDisplay.format(endDateCal.time)
+
+            val startStr = dateFormatDisplay.format(startDateCal.time)
+            val endStr = dateFormatDisplay.format(endDateCal.time)
+            binding.tvHeaderBulan.text = "REKAP $startStr – $endStr"
+            loadRekapAndApplyDateRangeFilter()
+        }
+    }
+
     private fun updateHeaderBulan() {
         val namaBulan = namaBulanList[selectedBulan - 1]
         binding.tvHeaderBulan.text = "REKAP ${namaBulan.uppercase()} $selectedTahun"
@@ -93,10 +192,19 @@ class RekapanActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         binding.btnTerapkanFilter.setOnClickListener {
-            selectedBulan = binding.spinnerBulan.selectedItemPosition + 1
-            selectedTahun = (binding.spinnerTahun.selectedItem as String).toInt()
-            updateHeaderBulan()
-            loadRekap()
+            if (isDateRangeMode) {
+                selectedBulan = startDateCal.get(Calendar.MONTH) + 1
+                selectedTahun = startDateCal.get(Calendar.YEAR)
+                val startStr = dateFormatDisplay.format(startDateCal.time)
+                val endStr = dateFormatDisplay.format(endDateCal.time)
+                binding.tvHeaderBulan.text = "REKAP $startStr – $endStr"
+                loadRekapAndApplyDateRangeFilter()
+            } else {
+                selectedBulan = binding.spinnerBulan.selectedItemPosition + 1
+                selectedTahun = (binding.spinnerTahun.selectedItem as String).toInt()
+                updateHeaderBulan()
+                loadRekap()
+            }
         }
 
         binding.etSearchUser.addTextChangedListener(object : TextWatcher {
@@ -177,6 +285,101 @@ class RekapanActivity : AppCompatActivity() {
 
         request.retryPolicy = DefaultRetryPolicy(15000, 1, DefaultRetryPolicy.DEFAULT_BACKOFF_MULT)
         queue.add(request)
+    }
+
+    private fun loadRekapAndApplyDateRangeFilter() {
+        binding.overlayLoading.visibility = View.VISIBLE
+        val queue = Volley.newRequestQueue(this)
+        val request = object : StringRequest(
+            Method.POST, urlSheet,
+            { response ->
+                binding.overlayLoading.visibility = View.GONE
+                binding.swipeRefresh.isRefreshing = false
+                try {
+                    val json = JSONObject(response)
+                    if (json.optString("status") == "success") {
+                        detailArrayGlobal = json.optJSONArray("detail")
+                        applyDateRangeFilter()
+                    } else {
+                        tampilkanPesanError(json.optString("message", "Gagal memuat rekap"))
+                    }
+                } catch (e: Exception) {
+                    tampilkanPesanError("Gagal membaca respons server")
+                }
+            },
+            {
+                binding.overlayLoading.visibility = View.GONE
+                binding.swipeRefresh.isRefreshing = false
+                tampilkanPesanError("Koneksi terputus")
+            }
+        ) {
+            override fun getParams(): MutableMap<String, String> {
+                val params = HashMap<String, String>()
+                params["action"] = "get_rekap"
+                params["requester_role"] = SessionHelper.getRole(this@RekapanActivity)
+                params["bulan"] = selectedBulan.toString()
+                params["bulan_pad"] = String.format(Locale.US, "%02d", selectedBulan)
+                params["month"] = String.format(Locale.US, "%02d", selectedBulan)
+                params["tahun"] = selectedTahun.toString()
+                params["year"] = selectedTahun.toString()
+                return params
+            }
+        }
+        request.retryPolicy = DefaultRetryPolicy(15000, 1, DefaultRetryPolicy.DEFAULT_BACKOFF_MULT)
+        queue.add(request)
+    }
+
+    private fun applyDateRangeFilter() {
+        if (detailArrayGlobal == null || detailArrayGlobal!!.length() == 0) {
+            loadRekap()
+            return
+        }
+
+        val filteredDetail = JSONArray()
+        val startMs = startDateCal.timeInMillis
+        val endMs = endDateCal.timeInMillis
+
+        val dateFormats = listOf(
+            "dd/MM/yyyy HH:mm:ss", "dd/MM/yyyy",
+            "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd",
+            "dd-MM-yyyy HH:mm:ss", "dd-MM-yyyy"
+        )
+
+        for (i in 0 until detailArrayGlobal!!.length()) {
+            val obj = detailArrayGlobal!!.getJSONObject(i)
+            val timestampStr = obj.optString("timestamp")
+            if (timestampStr.isEmpty()) {
+                filteredDetail.put(obj)
+                continue
+            }
+
+            var inRange = false
+            val cal = Calendar.getInstance()
+            for (format in dateFormats) {
+                try {
+                    val sdf = SimpleDateFormat(format, Locale.getDefault())
+                    val date = sdf.parse(timestampStr)
+                    if (date != null) {
+                        cal.time = date
+                        val itemMs = cal.timeInMillis
+                        if (itemMs in startMs..endMs) {
+                            inRange = true
+                            break
+                        }
+                    }
+                } catch (_: Exception) {}
+            }
+
+            if (inRange) {
+                filteredDetail.put(obj)
+            }
+        }
+
+        val rekapArray = hitungRekapDariDetail(filteredDetail)
+        cachedRekapArray = rekapArray
+        updateOverallStats()
+        binding.tvTotalAktivitas.text = "Total ${filteredDetail.length()} aktivitas • ${rekapArray.length()} user aktif"
+        filterUserList(binding.etSearchUser.text?.toString() ?: "")
     }
 
     private fun hitungRekapDariDetail(detailArray: JSONArray): JSONArray {
@@ -263,12 +466,24 @@ class RekapanActivity : AppCompatActivity() {
             return
         }
 
+        val matchingUsersFromDetail = mutableSetOf<String>()
+        if (detailArrayGlobal != null) {
+            for (i in 0 until detailArrayGlobal!!.length()) {
+                val item = detailArrayGlobal!!.getJSONObject(i)
+                val siteId = item.optString("site_id").ifEmpty { item.optString("id_site") }.lowercase()
+                val uname = item.optString("username").ifEmpty { item.optString("user") }.lowercase()
+                if (siteId.contains(q) && uname.isNotEmpty()) {
+                    matchingUsersFromDetail.add(uname)
+                }
+            }
+        }
+
         val filtered = JSONArray()
         for (i in 0 until cachedRekapArray!!.length()) {
             val item = cachedRekapArray!!.getJSONObject(i)
             val username = item.optString("username").lowercase()
             val name = item.optString("name").lowercase()
-            if (username.contains(q) || name.contains(q)) {
+            if (username.contains(q) || name.contains(q) || matchingUsersFromDetail.contains(username) || matchingUsersFromDetail.contains(name)) {
                 filtered.put(item)
             }
         }
