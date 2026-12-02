@@ -27,6 +27,7 @@ import com.example.zaman_apps.databinding.ActivityKelolaUserBinding
 import com.example.zaman_apps.utils.ServerConfig
 import com.example.zaman_apps.utils.SessionHelper
 import com.example.zaman_apps.utils.VolleyHelper
+import com.example.zaman_apps.utils.setupStandardAdapter
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.textfield.TextInputEditText
@@ -465,11 +466,11 @@ class KelolaUserActivity : AppCompatActivity() {
 
         val btnEdit = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
             text = "Edit"
-            textSize = 11f
+            textSize = 12f
             setTypeface(null, Typeface.BOLD)
             setTextColor(ContextCompat.getColor(this@KelolaUserActivity, R.color.brand_primary))
             val editBg = GradientDrawable().apply {
-                cornerRadius = 8 * density
+                cornerRadius = 10 * density
                 setColor(ContextCompat.getColor(this@KelolaUserActivity, R.color.brand_accent_light))
             }
             background = editBg
@@ -479,11 +480,11 @@ class KelolaUserActivity : AppCompatActivity() {
             minHeight = 0
             minimumWidth = 0
             minimumHeight = 0
-            setPadding((8 * density).toInt(), 0, (8 * density).toInt(), 0)
+            setPadding((12 * density).toInt(), (4 * density).toInt(), (12 * density).toInt(), (4 * density).toInt())
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, (32 * density).toInt()
+                LinearLayout.LayoutParams.WRAP_CONTENT, (38 * density).toInt()
             ).apply {
-                marginEnd = (4 * density).toInt()
+                marginEnd = (6 * density).toInt()
             }
             setOnClickListener {
                 dialogEditUser(user)
@@ -495,11 +496,11 @@ class KelolaUserActivity : AppCompatActivity() {
         if (!user.username.equals(currentUsername, ignoreCase = true)) {
             val btnDelete = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
                 text = "Hapus"
-                textSize = 11f
+                textSize = 12f
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(this@KelolaUserActivity, R.color.error))
                 val deleteBg = GradientDrawable().apply {
-                    cornerRadius = 8 * density
+                    cornerRadius = 10 * density
                     setColor(Color.parseColor("#FEE2E2"))
                 }
                 background = deleteBg
@@ -509,9 +510,9 @@ class KelolaUserActivity : AppCompatActivity() {
                 minHeight = 0
                 minimumWidth = 0
                 minimumHeight = 0
-                setPadding((8 * density).toInt(), 0, (8 * density).toInt(), 0)
+                setPadding((12 * density).toInt(), (4 * density).toInt(), (12 * density).toInt(), (4 * density).toInt())
                 layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, (32 * density).toInt()
+                    LinearLayout.LayoutParams.WRAP_CONTENT, (38 * density).toInt()
                 )
                 setOnClickListener {
                     konfirmasiHapus(user)
@@ -661,8 +662,7 @@ class KelolaUserActivity : AppCompatActivity() {
 
         val spinnerRole = Spinner(this)
         val roleOptions = arrayOf("User (Teknisi)", "Admin (Akses Penuh)")
-        val adapterRole = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, roleOptions)
-        spinnerRole.adapter = adapterRole
+        spinnerRole.setupStandardAdapter(this, roleOptions.toList())
 
         val spinnerBg = GradientDrawable()
         spinnerBg.setColor(Color.WHITE)
@@ -738,8 +738,7 @@ class KelolaUserActivity : AppCompatActivity() {
 
         val spinnerRole = Spinner(this)
         val roleOptions = arrayOf("User (Teknisi)", "Admin (Akses Penuh)")
-        val adapterRole = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, roleOptions)
-        spinnerRole.adapter = adapterRole
+        spinnerRole.setupStandardAdapter(this, roleOptions.toList())
         val selectedRoleIndex = if (user.role.equals("admin", ignoreCase = true)) 1 else 0
         spinnerRole.setSelection(selectedRoleIndex)
 

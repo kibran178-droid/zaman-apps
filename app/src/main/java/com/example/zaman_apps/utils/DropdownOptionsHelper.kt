@@ -1,6 +1,8 @@
 package com.example.zaman_apps.utils
 
 import android.content.Context
+import android.widget.ArrayAdapter
+import android.widget.Spinner
 import com.android.volley.Request
 import com.android.volley.toolbox.StringRequest
 import com.example.zaman_apps.R
@@ -311,3 +313,19 @@ object DropdownOptionsHelper {
 
     private fun String?.isNull_or_empty(): Boolean = this == null || this.trim().isEmpty()
 }
+
+/**
+ * Extension function untuk menerapkan adapter standar berseragam di seluruh Spinner aplikasi.
+ */
+fun <T> Spinner.setupStandardAdapter(context: Context, items: List<T>) {
+    val adapter = ArrayAdapter(context, R.layout.item_spinner_selected, items).apply {
+        setDropDownViewResource(R.layout.item_spinner_formal_dropdown)
+    }
+    this.adapter = adapter
+}
+
+fun Spinner.setupStandardAdapterFromResource(context: Context, arrayResId: Int) {
+    val items = context.resources.getStringArray(arrayResId).toList()
+    setupStandardAdapter(context, items)
+}
+

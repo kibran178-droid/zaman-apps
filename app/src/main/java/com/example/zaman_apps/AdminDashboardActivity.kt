@@ -17,6 +17,7 @@ import com.example.zaman_apps.databinding.ActivityAdminDashboardBinding
 import com.example.zaman_apps.utils.ServerConfig
 import com.example.zaman_apps.utils.SessionHelper
 import com.example.zaman_apps.utils.VolleyHelper
+import com.example.zaman_apps.utils.setupStandardAdapter
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
@@ -70,8 +71,7 @@ class AdminDashboardActivity : AppCompatActivity() {
 
         // Filter Chart (Hari Ini, 7 Hari Terakhir, Bulanan)
         val filters = listOf("Hari Ini", "7 Hari Terakhir", "Bulanan (M1 - M5)")
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, filters)
-        binding.spinnerChartFilter.adapter = adapter
+        binding.spinnerChartFilter.setupStandardAdapter(this, filters)
         binding.spinnerChartFilter.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, position: Int, p3: Long) {
                 detailDataGlobal?.let { processChartData(it, position) }

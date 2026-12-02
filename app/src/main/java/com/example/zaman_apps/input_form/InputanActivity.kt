@@ -29,6 +29,8 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.zaman_apps.R
 import com.example.zaman_apps.databinding.ActivityInputanBinding
 import com.example.zaman_apps.utils.DropdownOptionsHelper
+import com.example.zaman_apps.utils.setupStandardAdapter
+import com.example.zaman_apps.utils.setupStandardAdapterFromResource
 import com.example.zaman_apps.utils.ImageCaptureHelper
 import com.example.zaman_apps.utils.ImageHelper
 import com.example.zaman_apps.utils.PerangkatTerhubungHelper
@@ -724,13 +726,11 @@ class InputanActivity : AppCompatActivity() {
                 val merkOpts = DropdownOptionsHelper.getMerkBateraiFiltered(this@InputanActivity, jenis)
                 val jmlOpts = DropdownOptionsHelper.getJumlahBatteryFiltered(this@InputanActivity, jenis)
 
-                val adapterMerk = ArrayAdapter(this@InputanActivity, android.R.layout.simple_spinner_dropdown_item, merkOpts)
-                spMerk.adapter = adapterMerk
+                spMerk.setupStandardAdapter(this@InputanActivity, merkOpts)
                 val merkIdx = merkOpts.indexOfFirst { it.equals(currentMerk, ignoreCase = true) }
                 if (merkIdx >= 0) spMerk.setSelection(merkIdx)
 
-                val adapterJml = ArrayAdapter(this@InputanActivity, android.R.layout.simple_spinner_dropdown_item, jmlOpts)
-                spJml.adapter = adapterJml
+                spJml.setupStandardAdapter(this@InputanActivity, jmlOpts)
                 val jmlIdx = jmlOpts.indexOfFirst { it.equals(currentJml, ignoreCase = true) }
                 if (jmlIdx >= 0) spJml.setSelection(jmlIdx)
             }
@@ -740,6 +740,7 @@ class InputanActivity : AppCompatActivity() {
     }
 
     private fun setupSpinners() {
+        val selectedPower = binding.spPower.selectedItem?.toString()
         val selectedMcbKwh = binding.spMcbKwh.selectedItem?.toString()
         val selectedMainsFail = binding.spMainsFail.selectedItem?.toString()
         val selectedRectyFail = binding.spRectyFail.selectedItem?.toString()
@@ -753,64 +754,52 @@ class InputanActivity : AppCompatActivity() {
         val selectedStatusGenset2 = binding.spStatusGenset2.selectedItem?.toString()
 
         val optionsEas = DropdownOptionsHelper.getOptions(this, DropdownOptionsHelper.KEY_EAS)
-        val adapterStatus = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, optionsEas)
-
-        binding.spMainsFail.adapter = adapterStatus
-        binding.spRectyFail.adapter = adapterStatus
-        binding.spStolen.adapter = adapterStatus
-        binding.spLowBatt.adapter = adapterStatus
-        binding.spEngRun.adapter = adapterStatus
+        binding.spMainsFail.setupStandardAdapter(this, optionsEas)
+        binding.spRectyFail.setupStandardAdapter(this, optionsEas)
+        binding.spStolen.setupStandardAdapter(this, optionsEas)
+        binding.spLowBatt.setupStandardAdapter(this, optionsEas)
+        binding.spEngRun.setupStandardAdapter(this, optionsEas)
 
         val optionsPower = DropdownOptionsHelper.getOptions(this, DropdownOptionsHelper.KEY_POWER)
-        val adapterPower = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, optionsPower.toMutableList())
-        binding.spPower.adapter = adapterPower
+        binding.spPower.setupStandardAdapter(this, optionsPower)
 
-        val optionsMcbKwh = ArrayAdapter.createFromResource(this, R.array.mcb_kwh_options, android.R.layout.simple_spinner_dropdown_item)
-        binding.spMcbKwh.adapter = optionsMcbKwh
+        binding.spMcbKwh.setupStandardAdapterFromResource(this, R.array.mcb_kwh_options)
 
         val optionsMerkGenset = DropdownOptionsHelper.getOptions(this, DropdownOptionsHelper.KEY_MERK_GENSET)
-        val adapterMerkGenset = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, optionsMerkGenset)
-        binding.spMerkGenset1.adapter = adapterMerkGenset
-        binding.spMerkGenset2.adapter = adapterMerkGenset
+        binding.spMerkGenset1.setupStandardAdapter(this, optionsMerkGenset)
+        binding.spMerkGenset2.setupStandardAdapter(this, optionsMerkGenset)
 
         val optionsStatusGenset = DropdownOptionsHelper.getOptions(this, DropdownOptionsHelper.KEY_STATUS_GENSET)
-        val adapterStatusGenset = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, optionsStatusGenset)
-        binding.spStatusGenset1.adapter = adapterStatusGenset
-        binding.spStatusGenset2.adapter = adapterStatusGenset
+        binding.spStatusGenset1.setupStandardAdapter(this, optionsStatusGenset)
+        binding.spStatusGenset2.setupStandardAdapter(this, optionsStatusGenset)
 
         val optionsTypeRecti = DropdownOptionsHelper.getOptions(this, DropdownOptionsHelper.KEY_TYPE_RECTIFIER)
-        val adapterTypeRecti = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, optionsTypeRecti)
         val optionsStatusRecti = DropdownOptionsHelper.getOptions(this, DropdownOptionsHelper.KEY_STATUS_RECTIFIER)
-        val adapterStatusRecti = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, optionsStatusRecti)
         val optionsBackupTime = DropdownOptionsHelper.getOptions(this, DropdownOptionsHelper.KEY_BACKUP_TIME)
-        val adapterBackupTime = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, optionsBackupTime)
-        val adapterAngka = ArrayAdapter.createFromResource(this, R.array.jumlah_modul_options, android.R.layout.simple_spinner_dropdown_item)
+        val modulOptions = resources.getStringArray(R.array.jumlah_modul_options).toList()
         val optionsJenisBat = DropdownOptionsHelper.getOptions(this, DropdownOptionsHelper.KEY_JENIS_BATERAI)
-        val adapterJenisBat = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, optionsJenisBat)
         val optionsBalting = DropdownOptionsHelper.getOptions(this, DropdownOptionsHelper.KEY_BALTING)
-        val adapterBalting = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, optionsBalting)
-        val adapterArester = ArrayAdapter.createFromResource(this, R.array.arester_options, android.R.layout.simple_spinner_dropdown_item)
+        val aresterOptions = resources.getStringArray(R.array.arester_options).toList()
         val optionsBankNotAktif = DropdownOptionsHelper.getOptions(this, DropdownOptionsHelper.KEY_JUMLAH_BANK_NOT_AKTIF)
-        val adapterBankNotAktif = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, optionsBankNotAktif)
 
         fun setupRectiSpinners(spType: Spinner, spStatus: Spinner, spBackup: Spinner, spMod: Spinner, spModRusak: Spinner, spBalting: Spinner, spArester: Spinner, spNotAktif: Spinner) {
-            spType.adapter = adapterTypeRecti
-            spStatus.adapter = adapterStatusRecti
-            spBackup.adapter = adapterBackupTime
-            spMod.adapter = adapterAngka
-            spModRusak.adapter = adapterAngka
-            spBalting.adapter = adapterBalting
-            spArester.adapter = adapterArester
-            spNotAktif.adapter = adapterBankNotAktif
+            spType.setupStandardAdapter(this, optionsTypeRecti)
+            spStatus.setupStandardAdapter(this, optionsStatusRecti)
+            spBackup.setupStandardAdapter(this, optionsBackupTime)
+            spMod.setupStandardAdapter(this, modulOptions)
+            spModRusak.setupStandardAdapter(this, modulOptions)
+            spBalting.setupStandardAdapter(this, optionsBalting)
+            spArester.setupStandardAdapter(this, aresterOptions)
+            spNotAktif.setupStandardAdapter(this, optionsBankNotAktif)
         }
 
-        binding.spJenisBaterai1.adapter = adapterJenisBat
-        binding.spJenisBaterai2.adapter = adapterJenisBat
-        binding.spJenisBaterai3.adapter = adapterJenisBat
-        binding.spJenisBaterai4.adapter = adapterJenisBat
-        binding.spJenisBaterai5.adapter = adapterJenisBat
-        binding.spJenisBaterai6.adapter = adapterJenisBat
-        binding.spJenisBaterai7.adapter = adapterJenisBat
+        binding.spJenisBaterai1.setupStandardAdapter(this, optionsJenisBat)
+        binding.spJenisBaterai2.setupStandardAdapter(this, optionsJenisBat)
+        binding.spJenisBaterai3.setupStandardAdapter(this, optionsJenisBat)
+        binding.spJenisBaterai4.setupStandardAdapter(this, optionsJenisBat)
+        binding.spJenisBaterai5.setupStandardAdapter(this, optionsJenisBat)
+        binding.spJenisBaterai6.setupStandardAdapter(this, optionsJenisBat)
+        binding.spJenisBaterai7.setupStandardAdapter(this, optionsJenisBat)
 
         setupRectiSpinners(binding.spTypeRectifier1, binding.spStatusRectifier1, binding.spBackupTime1, binding.spJumlahModul1, binding.spJumlahModulRusak1, binding.spBatteryRecti1, binding.spKondisiArester1, binding.spJumlahBankNotAktif1)
         setupRectiSpinners(binding.spTypeRectifier2, binding.spStatusRectifier2, binding.spBackupTime2, binding.spJumlahModul2, binding.spJumlahModulRusak2, binding.spBatteryRecti2, binding.spKondisiArester2, binding.spJumlahBankNotAktif2)
@@ -828,6 +817,7 @@ class InputanActivity : AppCompatActivity() {
         setupCascadingBateraiListeners(binding.spJenisBaterai6, binding.spMerkBaterai6, binding.spJumlahBattery6)
         setupCascadingBateraiListeners(binding.spJenisBaterai7, binding.spMerkBaterai7, binding.spJumlahBattery7)
 
+        selectedPower?.let { setSpinnerSelectionByValue(binding.spPower, it) }
         selectedMcbKwh?.let { setSpinnerSelectionByValue(binding.spMcbKwh, it) }
         selectedMainsFail?.let { setSpinnerSelectionByValue(binding.spMainsFail, it) }
         selectedRectyFail?.let { setSpinnerSelectionByValue(binding.spRectyFail, it) }

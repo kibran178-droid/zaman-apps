@@ -26,6 +26,7 @@ import com.android.volley.toolbox.Volley
 import com.example.zaman_apps.databinding.ActivityRekapanBinding
 import com.example.zaman_apps.utils.ServerConfig
 import com.example.zaman_apps.utils.SessionHelper
+import com.example.zaman_apps.utils.setupStandardAdapter
 import com.google.android.material.card.MaterialCardView
 import org.json.JSONArray
 import org.json.JSONObject
@@ -79,14 +80,12 @@ class RekapanActivity : AppCompatActivity() {
     }
 
     private fun setupFilterSpinner() {
-        val adapterBulan = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, namaBulanList)
-        binding.spinnerBulan.adapter = adapterBulan
+        binding.spinnerBulan.setupStandardAdapter(this, namaBulanList)
         binding.spinnerBulan.setSelection(selectedBulan - 1)
 
         val tahunSekarang = Calendar.getInstance().get(Calendar.YEAR)
         val daftarTahun = (2022..tahunSekarang + 1).map { it.toString() }.reversed()
-        val adapterTahun = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, daftarTahun)
-        binding.spinnerTahun.adapter = adapterTahun
+        binding.spinnerTahun.setupStandardAdapter(this, daftarTahun)
 
         val pos = daftarTahun.indexOf(selectedTahun.toString())
         if (pos >= 0) {
