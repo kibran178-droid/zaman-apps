@@ -39,16 +39,62 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <!-- RINGKASAN STATISTIK -->
-                <TextView
-                    android:id="@+id/tvSummaryTitle"
-                    android:layout_width="wrap_content"
+                <!-- RINGKASAN STATISTIK HEADER -->
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="14dp"
-                    android:text="Statistik Bulan Ini"
-                    android:textColor="@color/text_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvSummaryTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Statistik Ringkasan"
+                        android:textColor="@color/text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <!-- SPINNER FILTER BULAN & TAHUN HEADER CONTAINER -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:cardBackgroundColor="@color/white"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="2dp"
+                        app:strokeColor="@color/input_border"
+                        app:strokeWidth="1dp">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="4dp">
+
+                            <Spinner
+                                android:id="@+id/spinnerDashboardMonth"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginEnd="2dp"
+                                android:background="@drawable/bg_spinner_formal"
+                                android:paddingHorizontal="6dp"
+                                android:popupBackground="@color/card_bg" />
+
+                            <Spinner
+                                android:id="@+id/spinnerDashboardYear"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:background="@drawable/bg_spinner_formal"
+                                android:paddingHorizontal="6dp"
+                                android:popupBackground="@color/card_bg" />
+
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/layoutStatsCards"
@@ -202,10 +248,130 @@
                         android:orientation="vertical"
                         android:padding="20dp">
 
+                        <!-- HEADER TITLE -->
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="10dp"
+                            android:text="Tren Aktivitas"
+                            android:textColor="@color/text_primary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <!-- CONTAINER FILTER BADGE -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="14dp"
+                            app:cardBackgroundColor="@color/brand_primary_lightest"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/brand_primary"
+                            app:strokeWidth="1dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="8dp">
+
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:layout_marginEnd="8dp"
+                                    android:src="@drawable/ic_time"
+                                    app:tint="@color/brand_primary" />
+
+                                <Spinner
+                                    android:id="@+id/spinnerChartFilter"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:background="@null"
+                                    android:minHeight="0dp"
+                                    android:padding="0dp"
+                                    android:popupBackground="@color/card_bg" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:text="▼"
+                                    android:textColor="@color/brand_primary"
+                                    android:textSize="10sp" />
+
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="14dp"
+                            android:background="@color/divider" />
+
+                        <!-- CHART LOCAL LOADING SPINNER -->
+                        <LinearLayout
+                            android:id="@+id/layoutChartLoading"
+                            android:layout_width="match_parent"
+                            android:layout_height="280dp"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <ProgressBar
+                                android:id="@+id/pbChartLoading"
+                                style="?android:attr/progressBarStyle"
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:indeterminateTint="@color/brand_primary" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:text="Memuat Data Grafik..."
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <com.github.mikephil.charting.charts.BarChart
+                            android:id="@+id/barChartAktivitas"
+                            android:layout_width="match_parent"
+                            android:layout_height="280dp" />
+
+                        <com.github.mikephil.charting.charts.LineChart
+                            android:id="@+id/lineChartAktivitas"
+                            android:layout_width="match_parent"
+                            android:layout_height="280dp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- WIDGET AKTIVITAS HARI INI -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardDailyActivity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="4dp"
+                    app:strokeColor="@color/input_border"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+
+                        <!-- HEADER ROW (TITLE & DATE BADGE) -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="16dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -213,62 +379,115 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Tren Aktivitas"
+                                android:text="Aktivitas Hari Ini"
                                 android:textColor="@color/text_primary"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
 
-                            <!-- CONTAINER FILTER BADGE -->
                             <com.google.android.material.card.MaterialCardView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 app:cardBackgroundColor="@color/brand_primary_lightest"
-                                app:cardCornerRadius="12dp"
+                                app:cardCornerRadius="10dp"
                                 app:cardElevation="0dp"
                                 app:strokeColor="@color/brand_primary"
                                 app:strokeWidth="1dp">
 
-                                <LinearLayout
+                                <TextView
+                                    android:id="@+id/tvDailyDateBadge"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:gravity="center_vertical"
-                                    android:orientation="horizontal"
                                     android:paddingHorizontal="10dp"
-                                    android:paddingVertical="6dp">
-
-                                    <ImageView
-                                        android:layout_width="16dp"
-                                        android:layout_height="16dp"
-                                        android:layout_marginEnd="6dp"
-                                        android:src="@drawable/ic_time"
-                                        app:tint="@color/brand_primary" />
-
-                                    <Spinner
-                                        android:id="@+id/spinnerChartFilter"
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:background="@null"
-                                        android:minHeight="0dp"
-                                        android:padding="0dp"
-                                        android:popupBackground="@color/card_bg" />
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginStart="4dp"
-                                        android:text="▼"
-                                        android:textColor="@color/brand_primary"
-                                        android:textSize="10sp" />
-
-                                </LinearLayout>
+                                    android:paddingVertical="4dp"
+                                    android:textColor="@color/brand_primary"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold"
+                                    tools:text="2 Des 2024" />
                             </com.google.android.material.card.MaterialCardView>
-
                         </LinearLayout>
 
-                        <com.github.mikephil.charting.charts.BarChart
-                            android:id="@+id/barChartAktivitas"
+                        <View
                             android:layout_width="match_parent"
-                            android:layout_height="280dp" />
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="14dp"
+                            android:background="@color/divider" />
+
+                        <!-- EMPTY STATE -->
+                        <TextView
+                            android:id="@+id/tvDailyActivityEmpty"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:paddingVertical="16dp"
+                            android:text="Belum ada aktivitas input atau edit data pada hari ini."
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+
+                        <!-- CONTAINER DYNAMIC FEED LIST -->
+                        <LinearLayout
+                            android:id="@+id/layoutDailyActivityFeed"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+
+                        <!-- BARIS PAGINASI SERAGAM -->
+                        <LinearLayout
+                            android:id="@+id/layoutDailyPagination"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:gravity="center"
+                            android:orientation="horizontal"
+                            android:visibility="gone">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnDailyPrev"
+                                style="?attr/borderlessButtonStyle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_spinner_formal"
+                                android:insetLeft="0dp"
+                                android:insetTop="0dp"
+                                android:insetRight="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:minHeight="0dp"
+                                android:paddingHorizontal="12dp"
+                                android:text="◄ Prev"
+                                android:textColor="@color/brand_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvDailyPageInfo"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginHorizontal="16dp"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                tools:text="Halaman 1 dari 3" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnDailyNext"
+                                style="?attr/borderlessButtonStyle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_spinner_formal"
+                                android:insetLeft="0dp"
+                                android:insetTop="0dp"
+                                android:insetRight="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:minHeight="0dp"
+                                android:paddingHorizontal="12dp"
+                                android:text="Next ►"
+                                android:textColor="@color/brand_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -354,7 +573,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="12dp"
-                                android:text="Rekapan Data"
+                                android:text="Rekapan Aktivitas"
                                 android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
@@ -363,7 +582,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="Histori &amp; rekap aktivitas"
+                                android:text="Riwayat aktivitas user"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -441,7 +660,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="Atur akun &amp; role teknisi"
+                                android:text="Manajemen akun teknisi"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
