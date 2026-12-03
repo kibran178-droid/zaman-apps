@@ -1,5 +1,6 @@
 package com.example.zaman_apps
 
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -306,15 +307,65 @@ class KelolaUserActivity : AppCompatActivity() {
         }
 
         // Update Pagination Controls UI
-        if (filteredList.size > pageSize) {
+        renderPaginationUI(totalPages)
+    }
+
+    private fun renderPaginationUI(totalPages: Int) {
+        if (totalPages > 1) {
             binding.cardPaginationUser.visibility = View.VISIBLE
-            binding.tvPageIndicatorUser.text = "Halaman $currentPage dari $totalPages"
 
-            binding.btnPrevPageUser.isEnabled = currentPage > 1
-            binding.btnPrevPageUser.alpha = if (currentPage > 1) 1.0f else 0.4f
+            // Tombol Previous (Redup 30% jika di Halaman 1 / mentok)
+            binding.btnPrevPageUser.isEnabled = (currentPage > 1)
+            binding.btnPrevPageUser.alpha = if (currentPage > 1) 1.0f else 0.3f
 
-            binding.btnNextPageUser.isEnabled = currentPage < totalPages
-            binding.btnNextPageUser.alpha = if (currentPage < totalPages) 1.0f else 0.4f
+            // Tombol Next (Redup 30% jika di Halaman Terakhir / mentok)
+            binding.btnNextPageUser.isEnabled = (currentPage < totalPages)
+            binding.btnNextPageUser.alpha = if (currentPage < totalPages) 1.0f else 0.3f
+
+            val density = resources.displayMetrics.density
+            binding.containerPageNumbersUser.removeAllViews()
+
+            for (p in 1..totalPages) {
+                val isSelected = (p == currentPage)
+                val btnPage = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+                    text = p.toString()
+                    textSize = 13f
+                    setTypeface(null, Typeface.BOLD)
+                    insetTop = 0
+                    insetBottom = 0
+                    setPadding(0, 0, 0, 0)
+                    minWidth = (36 * density).toInt()
+                    minHeight = (36 * density).toInt()
+
+                    if (isSelected) {
+                        backgroundTintList = ColorStateList.valueOf(Color.parseColor("#006837"))
+                        setTextColor(Color.WHITE)
+                    } else {
+                        backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F1F5F9"))
+                        setTextColor(Color.parseColor("#1E293B"))
+                    }
+
+                    setOnClickListener {
+                        if (currentPage != p) {
+                            currentPage = p
+                            renderUsers()
+                        }
+                    }
+                }
+
+                val params = LinearLayout.LayoutParams((36 * density).toInt(), (36 * density).toInt()).apply {
+                    marginEnd = (4 * density).toInt()
+                }
+                binding.containerPageNumbersUser.addView(btnPage, params)
+            }
+
+            binding.containerPageNumbersUser.post {
+                val activePill = binding.containerPageNumbersUser.getChildAt(currentPage - 1)
+                if (activePill != null) {
+                    val scrollX = activePill.left - (binding.hsPageNumbersUser.width / 2) + (activePill.width / 2)
+                    binding.hsPageNumbersUser.smoothScrollTo(scrollX.coerceAtLeast(0), 0)
+                }
+            }
         } else {
             binding.cardPaginationUser.visibility = View.GONE
         }
