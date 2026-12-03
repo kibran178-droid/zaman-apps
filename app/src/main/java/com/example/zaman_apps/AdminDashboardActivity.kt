@@ -500,6 +500,19 @@ class AdminDashboardActivity : AppCompatActivity() {
     private val currentTodayLogs = mutableListOf<JSONObject>()
 
     private fun renderDailyActivityFeed(detail: JSONArray?) {
+        val nowCal = Calendar.getInstance()
+        val curMonth = nowCal.get(Calendar.MONTH) + 1
+        val curYear = nowCal.get(Calendar.YEAR)
+
+        val isCurrentMonthAndYear = (selectedBulan == curMonth && selectedTahun == curYear)
+
+        if (!isCurrentMonthAndYear) {
+            binding.cardDailyActivity.visibility = View.GONE
+            return
+        }
+
+        binding.cardDailyActivity.visibility = View.VISIBLE
+
         val todayStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
         val dateBadgeStr = SimpleDateFormat("d MMM yyyy", Locale("id", "ID")).format(Date())
         binding.tvDailyDateBadge.text = dateBadgeStr
