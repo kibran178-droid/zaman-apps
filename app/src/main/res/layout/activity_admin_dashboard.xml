@@ -431,12 +431,12 @@
                             android:layout_height="wrap_content"
                             android:orientation="vertical" />
 
-                        <!-- BARIS PAGINASI SERAGAM -->
+                        <!-- BARIS PAGINASI PAGE PILLS SERAGAM activity_master_site.xml -->
                         <LinearLayout
                             android:id="@+id/layoutDailyPagination"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="14dp"
                             android:gravity="center"
                             android:orientation="horizontal"
                             android:visibility="gone">
@@ -459,15 +459,22 @@
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
 
-                            <TextView
-                                android:id="@+id/tvDailyPageInfo"
-                                android:layout_width="wrap_content"
+                            <HorizontalScrollView
+                                android:id="@+id/hsPageNumbersDaily"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginHorizontal="16dp"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="12sp"
-                                android:textStyle="bold"
-                                tools:text="Halaman 1 dari 3" />
+                                android:layout_marginHorizontal="8dp"
+                                android:layout_weight="1"
+                                android:fillViewport="true"
+                                android:scrollbars="none">
+
+                                <LinearLayout
+                                    android:id="@+id/containerPageNumbersDaily"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:orientation="horizontal" />
+                            </HorizontalScrollView>
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnDailyNext"

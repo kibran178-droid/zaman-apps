@@ -19,8 +19,10 @@ import com.android.volley.DefaultRetryPolicy
 import com.android.volley.Request
 import com.android.volley.toolbox.StringRequest
 import com.android.volley.toolbox.Volley
+import android.content.res.ColorStateList
 import com.example.zaman_apps.databinding.ActivityAdminDashboardBinding
 import com.example.zaman_apps.input_form.EditDataActivity
+import com.example.zaman_apps.input_form.MasterSiteActivity
 import com.example.zaman_apps.utils.ServerConfig
 import com.example.zaman_apps.utils.SessionHelper
 import com.example.zaman_apps.utils.VolleyHelper
@@ -36,6 +38,7 @@ import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.formatter.ValueFormatter
 import com.github.mikephil.charting.highlight.Highlight
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -539,9 +542,53 @@ class AdminDashboardActivity : AppCompatActivity() {
 
         if (totalPages > 1) {
             binding.layoutDailyPagination.visibility = View.VISIBLE
-            binding.tvDailyPageInfo.text = "Halaman $dailyCurrentPage dari $totalPages"
             binding.btnDailyPrev.isEnabled = dailyCurrentPage > 1
             binding.btnDailyNext.isEnabled = dailyCurrentPage < totalPages
+
+            val density = resources.displayMetrics.density
+            binding.containerPageNumbersDaily.removeAllViews()
+
+            for (p in 1..totalPages) {
+                val isSelected = (p == dailyCurrentPage)
+                val btnPage = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+                    text = p.toString()
+                    textSize = 13f
+                    setTypeface(null, Typeface.BOLD)
+                    insetTop = 0
+                    insetBottom = 0
+                    setPadding(0, 0, 0, 0)
+                    minWidth = (36 * density).toInt()
+                    minHeight = (36 * density).toInt()
+
+                    if (isSelected) {
+                        backgroundTintList = ColorStateList.valueOf(Color.parseColor("#006837"))
+                        setTextColor(Color.WHITE)
+                    } else {
+                        backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F1F5F9"))
+                        setTextColor(Color.parseColor("#1E293B"))
+                    }
+
+                    setOnClickListener {
+                        if (dailyCurrentPage != p) {
+                            dailyCurrentPage = p
+                            renderDailyPage()
+                        }
+                    }
+                }
+
+                val params = LinearLayout.LayoutParams((36 * density).toInt(), (36 * density).toInt()).apply {
+                    marginEnd = (4 * density).toInt()
+                }
+                binding.containerPageNumbersDaily.addView(btnPage, params)
+            }
+
+            binding.containerPageNumbersDaily.post {
+                val activePill = binding.containerPageNumbersDaily.getChildAt(dailyCurrentPage - 1)
+                if (activePill != null) {
+                    val scrollX = activePill.left - (binding.hsPageNumbersDaily.width / 2) + (activePill.width / 2)
+                    binding.hsPageNumbersDaily.smoothScrollTo(scrollX.coerceAtLeast(0), 0)
+                }
+            }
         } else {
             binding.layoutDailyPagination.visibility = View.GONE
         }
@@ -586,7 +633,10 @@ class AdminDashboardActivity : AppCompatActivity() {
                     setMargins(0, 0, 0, margin8)
                 }
                 setOnClickListener {
-                    showSiteDetailDialog(siteId)
+                    val intent = Intent(this@AdminDashboardActivity, MasterSiteActivity::class.java).apply {
+                        putExtra("SEARCH_SITE_ID", siteId)
+                    }
+                    startActivity(intent)
                 }
             }
 
@@ -653,83 +703,6 @@ class AdminDashboardActivity : AppCompatActivity() {
             cardView.addView(rowLayout)
             binding.layoutDailyActivityFeed.addView(cardView)
         }
-    }
-
-    private fun showSiteDetailDialog(siteId: String) {
-        val queue = VolleyHelper.getRequestQueue(this)
-        val url = "$urlSheet?action=get_detail&site_id=$siteId"
-
-        val progressDialog = MaterialAlertDialogBuilder(this)
-            .setMessage("Memuat data site $siteId...")
-            .setCancelable(false)
-            .show()
-
-        val request = StringRequest(Request.Method.GET, url,
-            { response ->
-                progressDialog.dismiss()
-                try {
-                    val json = JSONObject(response)
-                    if (json.optString("status") == "success") {
-                        val data = json.optJSONObject("data")
-                        if (data != null) {
-                            displaySiteDetailModal(data)
-                        } else {
-                            Snackbar.make(binding.root, "Data site $siteId tidak ditemukan", Snackbar.LENGTH_SHORT).show()
-                        }
-                    } else {
-                        Snackbar.make(binding.root, json.optString("message", "Gagal memuat data site"), Snackbar.LENGTH_SHORT).show()
-                    }
-                } catch (_: Exception) {
-                    Snackbar.make(binding.root, "Terjadi kesalahan memuat detail site", Snackbar.LENGTH_SHORT).show()
-                }
-            },
-            {
-                progressDialog.dismiss()
-                Snackbar.make(binding.root, "Koneksi gagal, coba lagi nanti", Snackbar.LENGTH_SHORT).show()
-            }
-        )
-        VolleyHelper.apply60sTimeout(request)
-        queue.add(request)
-    }
-
-    private fun displaySiteDetailModal(data: JSONObject) {
-        val siteId = data.optString("site_id", "-")
-        val siteName = data.optString("site_name", "-")
-        val power = data.optString("power", "-")
-        val idPelanggan = data.optString("id_pelanggan", "-")
-        val mcbKwh = data.optString("mcb_kwh", "-")
-        val daya = data.optString("daya", "-")
-        val rV = data.optString("r_v", "-")
-        val sV = data.optString("s_v", "-")
-        val tV = data.optString("t_v", "-")
-        val rA = data.optString("r_a", "-")
-        val sA = data.optString("s_a", "-")
-        val tA = data.optString("t_a", "-")
-        val lastUpdate = data.optString("last_update", "-")
-
-        val message = """
-            🏢 Site Name: $siteName
-            💡 Power: $power
-            🆔 ID Pelanggan: $idPelanggan
-            🔌 MCB kWh: $mcbKwh | Daya: $daya
-            
-            🔋 Tegangan (V): R: $rV | S: $sV | T: $tV
-            ⚡ Arus (A): R: $rA | S: $sA | T: $tA
-            
-            🔄 Terakhir Update: $lastUpdate
-        """.trimIndent()
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle("📍 Detail Site: $siteId")
-            .setMessage(message)
-            .setPositiveButton("Buka Edit Data") { _, _ ->
-                val intent = Intent(this, EditDataActivity::class.java).apply {
-                    putExtra("SEARCH_SITE_ID", siteId)
-                }
-                startActivity(intent)
-            }
-            .setNegativeButton("Tutup", null)
-            .show()
     }
 
     private fun processChartData(detail: JSONArray?) {

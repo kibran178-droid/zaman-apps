@@ -65,6 +65,11 @@ class MasterSiteActivity : AppCompatActivity() {
 
         isAdmin = SessionHelper.getRole(this) == "admin"
 
+        val searchSiteId = intent.getStringExtra("SEARCH_SITE_ID")
+        if (!searchSiteId.isNullOrBlank()) {
+            binding.etSearchMasterSite.setText(searchSiteId)
+        }
+
         setupToolbar()
         setupViewPager()
         setupListeners()
