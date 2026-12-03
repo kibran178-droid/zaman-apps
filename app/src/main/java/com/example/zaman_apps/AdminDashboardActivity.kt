@@ -556,7 +556,9 @@ class AdminDashboardActivity : AppCompatActivity() {
         if (totalPages > 1) {
             binding.layoutDailyPagination.visibility = View.VISIBLE
             binding.btnDailyPrev.isEnabled = dailyCurrentPage > 1
+            binding.btnDailyPrev.alpha = if (dailyCurrentPage > 1) 1.0f else 0.3f
             binding.btnDailyNext.isEnabled = dailyCurrentPage < totalPages
+            binding.btnDailyNext.alpha = if (dailyCurrentPage < totalPages) 1.0f else 0.3f
 
             val density = resources.displayMetrics.density
             binding.containerPageNumbersDaily.removeAllViews()

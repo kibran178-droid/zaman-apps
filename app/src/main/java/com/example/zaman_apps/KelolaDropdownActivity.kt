@@ -1,5 +1,6 @@
 package com.example.zaman_apps
 
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
@@ -159,19 +160,7 @@ class KelolaDropdownActivity : AppCompatActivity() {
 
         binding.tvOptionCount.text = "Menampilkan ${startIndex + 1} - $endIndex dari $totalItems Opsi"
 
-        if (totalPages > 1) {
-            binding.cardPagination.visibility = View.VISIBLE
-            binding.tvPageIndicator.text = "Halaman $currentPage dari $totalPages"
-            // Tombol Previous (Pudar 40% jika di Halaman 1)
-            binding.btnPrevPage.isEnabled = (currentPage > 1)
-            binding.btnPrevPage.alpha = if (currentPage > 1) 1.0f else 0.4f
-
-            // Tombol Next (Pudar 40% jika di Halaman Terakhir)
-            binding.btnNextPage.isEnabled = (currentPage < totalPages)
-            binding.btnNextPage.alpha = if (currentPage < totalPages) 1.0f else 0.4f
-        } else {
-            binding.cardPagination.visibility = View.GONE
-        }
+        renderPaginationUI(totalPages)
 
         pageItems.forEachIndexed { relativeIndex, item ->
             val globalIndex = startIndex + relativeIndex
@@ -209,17 +198,7 @@ class KelolaDropdownActivity : AppCompatActivity() {
 
         binding.tvOptionCount.text = "Menampilkan ${startIndex + 1} - $endIndex dari $totalItems Jenis Baterai"
 
-        if (totalPages > 1) {
-            binding.cardPagination.visibility = View.VISIBLE
-            binding.tvPageIndicator.text = "Halaman $currentPage dari $totalPages"
-            binding.btnPrevPage.isEnabled = (currentPage > 1)
-            binding.btnPrevPage.alpha = if (currentPage > 1) 1.0f else 0.4f
-
-            binding.btnNextPage.isEnabled = (currentPage < totalPages)
-            binding.btnNextPage.alpha = if (currentPage < totalPages) 1.0f else 0.4f
-        } else {
-            binding.cardPagination.visibility = View.GONE
-        }
+        renderPaginationUI(totalPages)
 
         pageItems.forEachIndexed { relativeIndex, jenisName ->
             val globalIndex = startIndex + relativeIndex
@@ -228,6 +207,67 @@ class KelolaDropdownActivity : AppCompatActivity() {
 
             val card = buatCardMappingItem(globalIndex, jenisName, mappedMerks, mappedJumlahs)
             binding.containerOptionList.addView(card)
+        }
+    }
+
+    private fun renderPaginationUI(totalPages: Int) {
+        if (totalPages > 1) {
+            binding.cardPagination.visibility = View.VISIBLE
+
+            // Tombol Previous (Redup 30% jika di Halaman 1 / mentok)
+            binding.btnPrevPage.isEnabled = (currentPage > 1)
+            binding.btnPrevPage.alpha = if (currentPage > 1) 1.0f else 0.3f
+
+            // Tombol Next (Redup 30% jika di Halaman Terakhir / mentok)
+            binding.btnNextPage.isEnabled = (currentPage < totalPages)
+            binding.btnNextPage.alpha = if (currentPage < totalPages) 1.0f else 0.3f
+
+            val density = resources.displayMetrics.density
+            binding.containerPageNumbers.removeAllViews()
+
+            for (p in 1..totalPages) {
+                val isSelected = (p == currentPage)
+                val btnPage = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+                    text = p.toString()
+                    textSize = 13f
+                    setTypeface(null, Typeface.BOLD)
+                    insetTop = 0
+                    insetBottom = 0
+                    setPadding(0, 0, 0, 0)
+                    minWidth = (36 * density).toInt()
+                    minHeight = (36 * density).toInt()
+
+                    if (isSelected) {
+                        backgroundTintList = ColorStateList.valueOf(Color.parseColor("#006837"))
+                        setTextColor(Color.WHITE)
+                    } else {
+                        backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F1F5F9"))
+                        setTextColor(Color.parseColor("#1E293B"))
+                    }
+
+                    setOnClickListener {
+                        if (currentPage != p) {
+                            currentPage = p
+                            loadAndRenderOptions()
+                        }
+                    }
+                }
+
+                val params = LinearLayout.LayoutParams((36 * density).toInt(), (36 * density).toInt()).apply {
+                    marginEnd = (4 * density).toInt()
+                }
+                binding.containerPageNumbers.addView(btnPage, params)
+            }
+
+            binding.containerPageNumbers.post {
+                val activePill = binding.containerPageNumbers.getChildAt(currentPage - 1)
+                if (activePill != null) {
+                    val scrollX = activePill.left - (binding.hsPageNumbers.width / 2) + (activePill.width / 2)
+                    binding.hsPageNumbers.smoothScrollTo(scrollX.coerceAtLeast(0), 0)
+                }
+            }
+        } else {
+            binding.cardPagination.visibility = View.GONE
         }
     }
 

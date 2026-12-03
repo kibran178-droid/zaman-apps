@@ -227,52 +227,71 @@
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"
                 android:visibility="gone"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="3dp">
+                app:cardCornerRadius="14dp"
+                app:cardElevation="2dp"
+                app:strokeColor="@color/input_border"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="12dp">
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="8dp">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnPrevPage"
-                        style="@style/ZamanButtonOutlined"
+                        style="?attr/borderlessButtonStyle"
                         android:layout_width="wrap_content"
-                        android:layout_height="40dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_spinner_formal"
+                        android:insetLeft="0dp"
                         android:insetTop="0dp"
+                        android:insetRight="0dp"
                         android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
                         android:paddingHorizontal="12dp"
-                        android:paddingVertical="0dp"
-                        android:text="◀ Previous"
+                        android:text="◄ Prev"
+                        android:textColor="@color/brand_primary"
                         android:textSize="12sp"
-                        app:strokeColor="@color/brand_primary" />
+                        android:textStyle="bold" />
 
-                    <TextView
-                        android:id="@+id/tvPageIndicator"
+                    <HorizontalScrollView
+                        android:id="@+id/hsPageNumbers"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="8dp"
                         android:layout_weight="1"
-                        android:gravity="center"
-                        android:text="Halaman 1 dari 1"
-                        android:textColor="@color/brand_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:fillViewport="true"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:id="@+id/containerPageNumbers"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:orientation="horizontal" />
+                    </HorizontalScrollView>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnNextPage"
-                        style="@style/ZamanButtonOutlined"
+                        style="?attr/borderlessButtonStyle"
                         android:layout_width="wrap_content"
-                        android:layout_height="40dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_spinner_formal"
+                        android:insetLeft="0dp"
                         android:insetTop="0dp"
+                        android:insetRight="0dp"
                         android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
                         android:paddingHorizontal="12dp"
-                        android:paddingVertical="0dp"
-                        android:text="Next ▶"
+                        android:text="Next ►"
+                        android:textColor="@color/brand_primary"
                         android:textSize="12sp"
-                        app:strokeColor="@color/brand_primary" />
+                        android:textStyle="bold" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

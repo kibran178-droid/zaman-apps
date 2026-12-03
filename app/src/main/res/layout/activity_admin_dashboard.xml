@@ -431,7 +431,7 @@
                             android:layout_height="wrap_content"
                             android:orientation="vertical" />
 
-                        <!-- BARIS PAGINASI PAGE PILLS SERAGAM activity_master_site.xml -->
+                        <!-- BARIS PAGINASI PAGE PILLS SERAGAM DASHBOARD ADMIN -->
                         <LinearLayout
                             android:id="@+id/layoutDailyPagination"
                             android:layout_width="match_parent"
