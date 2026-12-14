@@ -27,6 +27,7 @@ import com.example.zaman_apps.databinding.ActivityRekapanBinding
 import com.example.zaman_apps.utils.ServerConfig
 import com.example.zaman_apps.utils.SessionHelper
 import com.example.zaman_apps.utils.setupStandardAdapter
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import org.json.JSONArray
 import org.json.JSONObject
@@ -552,15 +553,65 @@ class RekapanActivity : AppCompatActivity() {
         }
 
         // Update Pagination Controls
-        if (currentSortedList.size > pageSize) {
+        renderPaginationUI(totalPages)
+    }
+
+    private fun renderPaginationUI(totalPages: Int) {
+        if (totalPages > 1) {
             binding.cardPagination.visibility = View.VISIBLE
-            binding.tvPageIndicator.text = "Halaman $currentPage dari $totalPages"
 
-            binding.btnPrevPage.isEnabled = currentPage > 1
-            binding.btnPrevPage.alpha = if (currentPage > 1) 1.0f else 0.4f
+            // Tombol Previous (Redup 30% jika di Halaman 1 / mentok)
+            binding.btnPrevPage.isEnabled = (currentPage > 1)
+            binding.btnPrevPage.alpha = if (currentPage > 1) 1.0f else 0.3f
 
-            binding.btnNextPage.isEnabled = currentPage < totalPages
-            binding.btnNextPage.alpha = if (currentPage < totalPages) 1.0f else 0.4f
+            // Tombol Next (Redup 30% jika di Halaman Terakhir / mentok)
+            binding.btnNextPage.isEnabled = (currentPage < totalPages)
+            binding.btnNextPage.alpha = if (currentPage < totalPages) 1.0f else 0.3f
+
+            val density = resources.displayMetrics.density
+            binding.containerPageNumbers.removeAllViews()
+
+            for (p in 1..totalPages) {
+                val isSelected = (p == currentPage)
+                val btnPage = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+                    text = p.toString()
+                    textSize = 13f
+                    setTypeface(null, Typeface.BOLD)
+                    insetTop = 0
+                    insetBottom = 0
+                    setPadding(0, 0, 0, 0)
+                    minWidth = (36 * density).toInt()
+                    minHeight = (36 * density).toInt()
+
+                    if (isSelected) {
+                        backgroundTintList = ColorStateList.valueOf(Color.parseColor("#006837"))
+                        setTextColor(Color.WHITE)
+                    } else {
+                        backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F1F5F9"))
+                        setTextColor(Color.parseColor("#1E293B"))
+                    }
+
+                    setOnClickListener {
+                        if (currentPage != p) {
+                            currentPage = p
+                            renderPageItems()
+                        }
+                    }
+                }
+
+                val params = LinearLayout.LayoutParams((36 * density).toInt(), (36 * density).toInt()).apply {
+                    marginEnd = (4 * density).toInt()
+                }
+                binding.containerPageNumbers.addView(btnPage, params)
+            }
+
+            binding.containerPageNumbers.post {
+                val activePill = binding.containerPageNumbers.getChildAt(currentPage - 1)
+                if (activePill != null) {
+                    val scrollX = activePill.left - (binding.hsPageNumbers.width / 2) + (activePill.width / 2)
+                    binding.hsPageNumbers.smoothScrollTo(scrollX.coerceAtLeast(0), 0)
+                }
+            }
         } else {
             binding.cardPagination.visibility = View.GONE
         }

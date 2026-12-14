@@ -98,7 +98,7 @@ class MainActivity : AppCompatActivity() {
             binding.tvOutboxMenuSubtitle.text = "$pending Laporan Menunggu Pengiriman"
             binding.tvOutboxMenuSubtitle.setTextColor(ContextCompat.getColor(this, R.color.brand_primary))
         } else {
-            binding.tvOutboxMenuSubtitle.text = "Data tersimpan aman di HP"
+            binding.tvOutboxMenuSubtitle.text = "Kelola & kirim data form yang tertunda"
             binding.tvOutboxMenuSubtitle.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
         }
     }
